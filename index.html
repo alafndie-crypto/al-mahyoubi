@@ -21,7 +21,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .n{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
-.wrap{max-width:880px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
 .brand{font-weight:700;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -211,6 +211,20 @@ table.rpt tr.kpirow td{border:0;padding:6px 0 10px;background:none!important}
 .rk b.good{color:#0b7a4f}.rk b.bad{color:#c0392b}
 .pgb{margin-bottom:26px}
 @media print{.pgb{break-after:page;margin:0}.pgb:last-child{break-after:auto}.rk>div{-webkit-print-color-adjust:exact;print-color-adjust:exact}table.rpt tbody tr:nth-child(even) td,table.rpt tr.tot td,table.rpt .colhead th,.lh-title u{-webkit-print-color-adjust:exact;print-color-adjust:exact}#cfm{display:none!important}}
+
+.setwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start}
+.setnav{position:sticky;top:72px;display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+.setnav button{text-align:start;padding:11px 14px;border-radius:8px;border:0;background:none;font:inherit;cursor:pointer;color:var(--ink)}
+.setnav button:hover{background:var(--bg)}
+.setnav button[aria-current=true]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.setbody .card{max-width:860px;margin:0 0 16px;padding:20px}
+.setbody .card h3{font-size:18px;margin-bottom:4px}
+.setbody .card .cd{margin-bottom:16px}
+.setbody .grid2{gap:14px}
+.mlist{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:2px 12px}
+.sec[hidden]{display:none}
+@media(max-width:800px){.setwrap{grid-template-columns:1fr}.setnav{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none}.setnav button{white-space:nowrap}.setbody .card{padding:16px}}
+@media(max-width:520px){.setbody .grid2{grid-template-columns:1fr}}
 </style>
 </head><body>
 <div id="app" dir="rtl" lang="ar">
@@ -815,7 +829,7 @@ function openProductEditor(id){
   const p=id?find(S.products,id):null,dz=p&&p.unit==='درزن';
   const unitSel=(i,v)=>'<select id="'+i+'"><option'+(v==='درزن'?'':' selected')+'>حبة</option><option'+(v==='درزن'?' selected':'')+'>درزن</option></select>';
   openSheet(p?'تعديل صنف':'صنف جديد',
-  '<div class="grid2"><div class="field"><label for="g-code">رقم الصنف</label><input id="g-code" dir="ltr" style="text-align:start" value="'+esc(p?p.code||'':nextCode())+'"></div><div class="field"><label for="g-unit">الأسعار لكل</label>'+unitSel('g-unit',dz?'درزن':'حبة')+'</div></div>'+
+  '<div class="grid2"><div class="field"><label for="g-code">رقم الصنف</label><input id="g-code" data-en dir="ltr" style="text-align:start" autocomplete="off" autocapitalize="off" placeholder="مثال: A100 أو 1001" value="'+esc(p?p.code||'':'')+'"></div><div class="field"><label for="g-unit">الأسعار لكل</label>'+unitSel('g-unit',dz?'درزن':'حبة')+'</div></div>'+
   '<div class="field"><label for="g-name">اسم الصنف</label><input id="g-name" value="'+esc(p?p.name:'')+'"></div>'+
   '<div class="grid2"><div class="field"><label for="g-specs">المواصفات (اختياري)</label><input id="g-specs" value="'+esc(p?p.specs||'':'')+'"></div><div class="field"><label for="g-store">المخزن</label><input id="g-store" value="'+esc(p?p.store||'1':'1')+'"></div></div>'+
   '<div class="grid2"><div class="field"><label for="g-buy">سعر الشراء</label><input id="g-buy" inputmode="decimal" value="'+(p?num(p.buy)||'':'')+'"></div><div class="field"><label for="g-sell">سعر البيع</label><input id="g-sell" inputmode="decimal" value="'+(p?num(p.sell)||'':'')+'"></div></div>'+
@@ -1021,7 +1035,7 @@ function previewImport(){
   const rows=parseTable(t),m=colMap(rows[0]||[]);
   if(m.name==null){$('#imp-prev').innerHTML='<div class="banner">لم أجد عمود "اسم الصنف". الصف الأول يجب أن يحتوي أسماء الأعمدة مثل: رقم الصنف، اسم الصنف، الوحدة، الكمية، سعر الشراء، سعر البيع.</div>';return}
   const g=(r,k)=>m[k]!=null?String(r[m[k]]==null?'':r[m[k]]).trim():'';
-  importRows=rows.slice(1).map(r=>({code:g(r,'code'),name:g(r,'name'),specs:g(r,'specs'),unit:g(r,'unit'),store:g(r,'store'),qty:g(r,'qty'),buy:g(r,'buy'),sell:g(r,'sell'),min:g(r,'min'),has:Object.keys(m)})).filter(r=>r.name);
+  importRows=rows.slice(1).map(r=>({code:g(r,'code').replace(/[^A-Za-z0-9]/g,''),name:g(r,'name'),specs:g(r,'specs'),unit:g(r,'unit'),store:g(r,'store'),qty:g(r,'qty'),buy:g(r,'buy'),sell:g(r,'sell'),min:g(r,'min'),has:Object.keys(m)})).filter(r=>r.name);
   const cols={code:'الرقم',name:'الاسم',specs:'المواصفات',unit:'الوحدة',store:'المخزن',qty:'الكمية',buy:'الشراء',sell:'البيع',min:'الحد الأدنى'};
   const ks=Object.keys(cols).filter(k=>m[k]!=null);
   $('#imp-prev').innerHTML='<p style="margin:8px 0"><b>'+importRows.length+'</b> صنف جاهز للاستيراد. الأعمدة المعروفة: '+ks.map(k=>cols[k]).join('، ')+'</p><div class="scroll"><table class="st"><thead><tr>'+ks.map(k=>'<th>'+cols[k]+'</th>').join('')+'</tr></thead><tbody>'+importRows.slice(0,5).map(r=>'<tr>'+ks.map(k=>'<td>'+esc(r[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -1081,14 +1095,16 @@ function monthsList(){
   return out.reverse();
 }
 const permSummary=u=>u.role==='admin'?'كل الصلاحيات':(PERMS.filter(([k])=>u.perms&&u.perms[k]).map(([k])=>PERMN[k]).join('، ')||'عرض فقط');
+const SECS=[['co','بيانات الشركة'],['cl','الإقفال الشهري'],['us','المستخدمون والصلاحيات'],['bk','النسخ الاحتياطي'],['ap','المظهر وعن البرنامج']];
+const SEC={'بيانات الشركة (الترويسة)':'co','الإقفال الشهري':'cl','المستخدمون والصلاحيات':'us','البيانات والنسخ الاحتياطي':'bk','المظهر':'ap','عن البرنامج':'ap'};
 function settingsHTML(){
   S.logoNew=undefined;
   const th=getTheme(),us=getUsers(),lb=lsGet('daftar-lastbackup');
-  const card=(t,d,b)=>'<section class="card"><h3>'+t+'</h3>'+(d?'<p class="cd">'+d+'</p>':'')+b+'</section>';
+  const card=(t,d,b)=>'<section class="card sec" data-sec="'+SEC[t]+'"'+(SEC[t]===(S.setSec||'co')?'':' hidden')+'><h3>'+t+'</h3>'+(d?'<p class="cd">'+d+'</p>':'')+b+'</section>';
   const f=(id,l,v,ph,x)=>'<div class="field"><label for="'+id+'">'+l+'</label><input id="'+id+'" value="'+esc(v||'')+'" placeholder="'+esc(ph||'')+'"'+(x||'')+'></div>';
   const ltr=' dir="ltr" style="text-align:start"';
   const ml=monthsList().slice(0,24),cl=S.settings.closed||{};
-  return '<h2>الإعدادات</h2><div class="cards">'+
+  return '<h2>الإعدادات</h2><div class="setwrap"><nav class="setnav" aria-label="أقسام الإعدادات">'+SECS.map(([k,l])=>'<button data-act="set-sec" data-s="'+k+'" aria-current="'+((S.setSec||'co')===k)+'">'+l+'</button>').join('')+'</nav><div class="setbody">'+
   card('بيانات الشركة (الترويسة)','تظهر في أعلى التقارير والفواتير وكشوف الحساب عند الطباعة.',
     '<div class="fixedname"><img src="'+esc(logoSrc())+'" alt=""><div><b>'+esc(SHOP_AR)+'</b><div dir="ltr" style="color:var(--muted);font-size:13px">'+esc(SHOP_EN)+'</div><span class="badge adj">اسم الشركة ثابت ولا يتغير</span></div></div>'+
     '<div class="grid2">'+f('s-addr','المركز / العنوان',cfg('addr'))+f('s-addrEn','Address',cfg('addrEn'),'',ltr)+'</div>'+
@@ -1100,7 +1116,7 @@ function settingsHTML(){
     '<button class="btn primary" data-act="save-settings" style="width:100%">حفظ البيانات</button>')+
   card('الإقفال الشهري','الشهر المقفل لا تُقبل فيه إضافة ولا تعديل ولا حذف لأي فاتورة أو سند أو حركة مخزون بتاريخ داخله، لأي مستخدم، إلا بعد أن يفتحه المدير. أقفل الشهر بعد مراجعته.',
     '<div class="actions" style="margin:0 0 10px"><button class="btn" data-act="close-prev">إقفال كل الأشهر السابقة للشهر الحالي</button></div>'+
-    ml.map(m=>{const c=cl[m];return '<div class="urow"><span><bdi dir="ltr" class="n">'+m+'</bdi> <span class="badge '+(c?'preturn':'sale')+'">'+(c?'مقفل':'مفتوح')+'</span>'+(c?' <small style="color:var(--muted)">'+esc(c.by||'')+' · <bdi dir="ltr">'+fdt(c.at).slice(0,10)+'</bdi></small>':'')+'</span><button class="btn" data-act="toggle-month" data-m="'+m+'" style="min-height:36px;padding:4px 12px">'+(c?'فتح الشهر':'إقفال الشهر')+'</button></div>'}).join(''))+
+    '<div class="mlist">'+ml.map(m=>{const c=cl[m];return '<div class="urow"><span><bdi dir="ltr" class="n">'+m+'</bdi> <span class="badge '+(c?'preturn':'sale')+'">'+(c?'مقفل':'مفتوح')+'</span>'+(c?' <small style="color:var(--muted)">'+esc(c.by||'')+' · <bdi dir="ltr">'+fdt(c.at).slice(0,10)+'</bdi></small>':'')+'</span><button class="btn" data-act="toggle-month" data-m="'+m+'" style="min-height:36px;padding:4px 12px">'+(c?'فتح الشهر':'إقفال الشهر')+'</button></div>'}).join('')+'</div>')+
   card('المظهر','يُحفظ على هذا الجهاز فقط.','<div class="field"><label for="s-theme">شكل الصفحة</label><select id="s-theme"><option value="light"'+(th==='dark'?'':' selected')+'>فاتح</option><option value="dark"'+(th==='dark'?' selected':'')+'>داكن</option></select></div>')+
   card('المستخدمون والصلاحيات','المدير يملك كل الصلاحيات. الموظف يُحدَّد له بالضبط ما يستطيع فعله: إضافة، تعديل، حذف، إدارة الأصناف، التقارير. كل عملية تُسجَّل باسم من نفّذها.',
     us.map(u=>'<div class="urow"><span><b dir="ltr">'+esc(u.username)+'</b>'+(u.name?' · '+esc(u.name):'')+' <span class="badge adj">'+ROLE[u.role]+'</span><br><small style="color:var(--muted)">'+esc(permSummary(u))+'</small></span><button class="btn" data-act="edit-user" data-id="'+esc(u.id)+'" style="min-height:36px;padding:4px 12px">تعديل</button></div>').join('')+
@@ -1111,7 +1127,7 @@ function settingsHTML(){
     '<div class="actions"><button class="btn primary" data-act="export">حفظ نسخة احتياطية</button><button class="btn" data-act="import">استعادة من نسخة</button></div><input type="file" id="s-file" accept=".json,application/json" hidden><div id="imp-slot"></div>'+
     '<h3 style="margin:18px 0 6px;font-size:14px;color:var(--bad)">منطقة الخطر</h3><button class="btn danger" data-act="wipe" style="width:100%">حذف كل البيانات</button>')+
   card('عن البرنامج','','<dl class="about"><dt>البرنامج</dt><dd>دفتر الجملة</dd><dt>الإصدار</dt><dd class="n">3.0</dd><dt>الدعم الفني</dt><dd>المهندس صلاح غالب</dd></dl>')+
-  '</div>';
+  '</div></div>';
 }
 fill.settings=()=>{
   const v=$('#view');
@@ -1176,9 +1192,11 @@ async function saveVoucher(t){
 }
 async function saveProduct(t){
   const name=$('#g-name').value.trim();if(!name){toast('اكتب اسم الصنف');return}
-  const id=t.dataset.id,code=$('#g-code').value.trim()||String(nextCode());
+  const id=t.dataset.id,code=$('#g-code').value.trim();
+  if(!code){toast('اكتب رقم الصنف (أحرف إنجليزية وأرقام)');$('#g-code').focus();return}
+  if(!ENRE.test(code)){toast('رقم الصنف: أحرف إنجليزية وأرقام فقط');$('#g-code').focus();return}
   if(S.products.some(p=>p.id!==id&&p.name.trim().toLowerCase()===name.toLowerCase())){toast('يوجد صنف بنفس الاسم');return}
-  if(S.products.some(p=>p.id!==id&&String(p.code||'')===code)){toast('رقم الصنف مستخدم لصنف آخر');return}
+  if(S.products.some(p=>p.id!==id&&String(p.code||'').toLowerCase()===code.toLowerCase())){toast('رقم الصنف مستخدم لصنف آخر');return}
   const unit=$('#g-unit').value,body={code,name,specs:$('#g-specs').value.trim(),store:$('#g-store').value.trim()||'1',unit,buy:num($('#g-buy').value),sell:num($('#g-sell').value),min:num($('#g-min').value)};
   if((($('#g-open')&&num($('#g-open').value)>0)||($('#g-act')&&$('#g-act').value.trim()!==''))&&!chkOpen(today()))return;
   const ok=await save(async()=>{
@@ -1287,6 +1305,7 @@ const A={
     setUsers(us.filter(x=>x.id!==u.id));L('حذف مستخدم '+u.username);closeSheet();rebuildSettings();toast('تم حذف المستخدم');
   }),
   account:openAccount,
+  'set-sec':t=>{S.setSec=t.dataset.s;document.querySelectorAll('.setnav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.s===S.setSec)));document.querySelectorAll('.setbody .sec').forEach(c=>c.hidden=c.dataset.sec!==S.setSec)},
   logout:()=>location.reload(),
   'save-pw':async()=>{
     const us=getUsers(),u=us.find(x=>x.id===S.user.id);if(!u)return;
